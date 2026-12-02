@@ -24,8 +24,7 @@ physical heap footprint and preserves its import interface.
 The semantic result covers closed code, including code linked before the
 transformation. `Pr_code` gives unresolved calls zero mass. For live imports,
 the reduction needs a linking theorem that specifies which oracle state is
-shared across runs and which state is restored. That is the gap between the
-prototype and a reduction against arbitrary SSProve adversary packages.
+shared across runs and which state is restored.
 
 ## Probability bounds from a shared checkpoint
 
@@ -39,9 +38,10 @@ the two runs.
   one. It uses the pointwise inequality `(1 − a)(1 − b) ≥ 0`. The coefficient
   of `q` improves on the `1 + 2q` in the paper. With a fair challenge and
   deterministic, side-effect-free verification, the corresponding target-bit
-  bound for coin-toss is `(1 + q)/2`. The event counts a valid opening to the
-  target bit, so a committer may abort selectively. The experiments prove the
-  inequality. Connecting it to the full coin-toss game remains open.
+  bound for coin-toss is `(1 + q)/2`. The event counts a verified opening
+  whose bit XOR the challenge equals the target. The
+  [coin-toss theorem](../theories/CoinToss.v) applies this bound to the
+  linked SSProve games for closed committer packages.
 - `square_checkpoint` proves `E[p]² ≤ E[p²]` for checkpoint subdistributions.
   If the two branches run the same test, their joint success is `E[p²]`.
   For an interactive Σ-protocol with uniform challenges in a set `C`, the
@@ -69,8 +69,9 @@ private random tape needs to say how it does so. [Mending's trace compiler](http
 
 The discussion identified three milestones.
 
-1. **Coin-toss.** Build a valid binding adversary from `commit` and two calls
-   to `open`. Derive its joint law and apply `two_openings`.
+1. **Coin-toss.** [The port](../theories/CoinToss.v) constructs a valid binding
+   adversary from `commit` and two calls to `toss`, proves its success
+   probability in the linked game, and applies `two_openings`.
 2. **Interactive Schnorr.** Produce two accepting transcripts with distinct
    challenges and feed them to SSProve's existing special-soundness extractor.
    An authentication theorem would also specify the impersonation game and

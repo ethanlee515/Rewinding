@@ -19,9 +19,10 @@ commits. Opam downloads and installs them in the switch. Both pins are listed
 because opam only processes the `pin-depends` of this checkout. Run `make
 clean` before building with a different switch or after changing dependencies.
 
-The default build checks [HelloWorld.v](theories/HelloWorld.v). The coin-toss
-starter and other prototypes live in `experiments/`. The research notes
-describe what each experiment proves and how to run it.
+The default build checks the [coin-toss reduction](theories/CoinToss.v).
+It bounds the probability of an accepted target bit by `(1 + ε)/2` when
+every binder succeeds with probability at most `ε`. The research notes
+describe the supporting experiments and how to run them.
 [Rewinding experiments](notes/rewinding-experiments.md)
 
 ### Fresh checkout and switch
@@ -41,7 +42,7 @@ Then install the dependencies and build as above.
 
 TODO
 
-* Coin-toss
+* [Coin-toss](theories/CoinToss.v)
 * Interactive Schnorr
 * Fiat-Shamir for quadratic residuosity
 * Blum's Hamiltonian-cycle
