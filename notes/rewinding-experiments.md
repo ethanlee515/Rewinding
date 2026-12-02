@@ -46,8 +46,10 @@ the two runs.
   If the two branches run the same test, their joint success is `E[p²]`.
   For an interactive Σ-protocol with uniform challenges in a set `C`, the
   equal-challenge case costs at most `ε/|C|`, where `ε` is one-run acceptance.
-  This gives the extraction target `ε² − ε/|C|` before applying special
-  soundness. [Zero-Knowledge in EasyCrypt, §4.2](../background-literature/2022-926.pdf)
+  `distinct_challenge_bound` handles subdistributions. It shows that two
+  accepting transcripts with different challenges occur with probability at
+  least `ε² − ε/|C|`.
+  [Zero-Knowledge in EasyCrypt, §4.2](../background-literature/2022-926.pdf)
 
 ## When the fork is inside a procedure
 
@@ -72,10 +74,13 @@ The discussion identified three milestones.
 1. **Coin-toss.** [The port](../theories/CoinToss.v) constructs a valid binding
    adversary from `commit` and two calls to `toss`, proves its success
    probability in the linked game, and applies `two_openings`.
-2. **Interactive Schnorr.** Produce two accepting transcripts with distinct
-   challenges and feed them to SSProve's existing special-soundness extractor.
-   An authentication theorem would also specify the impersonation game and
-   any prior sessions. [SSProve's Schnorr extractor](https://github.com/SSProve/ssprove/blob/9a37fe0ab79d041f8d835e6cf18e37614b16a791/theories/Crypt/examples/Schnorr.v#L279-L299) · [Bellare–Palacio](https://cseweb.ucsd.edu/~mihir/papers/gq.pdf)
+2. **Interactive Schnorr.** The [case study](../theories/InteractiveSchnorr.v)
+   proves perfect completeness for one or more rounds and statistical witness
+   extraction from a single interaction with a closed prover. The extractor
+   runs two responses from the same commitment and uses SSProve's special
+   soundness. The games start from the standard empty heap. A separate
+   impersonation theorem would specify access to prior prover sessions.
+   [SSProve's Schnorr extractor](https://github.com/SSProve/ssprove/blob/9a37fe0ab79d041f8d835e6cf18e37614b16a791/theories/Crypt/examples/Schnorr.v#L269-L285) · [Bellare–Palacio](https://cseweb.ucsd.edu/~mihir/papers/gq.pdf)
 3. **Schnorr signatures.** Prove an output-selected fork for query-bounded
    SSProve packages, then account for signing simulation and random-oracle
    programming. The Bellare–Neven bound to compare against is

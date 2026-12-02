@@ -19,10 +19,11 @@ commits. Opam downloads and installs them in the switch. Both pins are listed
 because opam only processes the `pin-depends` of this checkout. Run `make
 clean` before building with a different switch or after changing dependencies.
 
-The default build checks the [coin-toss reduction](theories/CoinToss.v).
-It bounds the probability of an accepted target bit by `(1 + ε)/2` when
-every binder succeeds with probability at most `ε`. The research notes
-describe the supporting experiments and how to run them.
+The default build checks the [coin-toss reduction](theories/CoinToss.v) and
+the [interactive Schnorr case study](theories/InteractiveSchnorr.v).
+The coin-toss reduction bounds the probability of an accepted target bit by
+`(1 + ε)/2` when every binder succeeds with probability at most `ε`. The
+research notes describe the supporting experiments and how to run them.
 [Rewinding experiments](notes/rewinding-experiments.md)
 
 ### Fresh checkout and switch
@@ -43,7 +44,7 @@ Then install the dependencies and build as above.
 TODO
 
 * [Coin-toss](theories/CoinToss.v)
-* Interactive Schnorr
+* [Interactive Schnorr](theories/InteractiveSchnorr.v)
 * Fiat-Shamir for quadratic residuosity
 * Blum's Hamiltonian-cycle
 

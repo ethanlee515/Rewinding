@@ -87,3 +87,108 @@ change (p^2 <= \E_[D] (fun x => (f x)^2)).
 nra.
 Qed.
 End Bounds.
+
+Section ChallengeFork.
+
+Context {R : realType} {State Trial : choiceType} {Challenge : eqType}.
+Variable checkpoint : {distr State / R}.
+Variable trial : State -> {distr Trial / R}.
+Variable accepts : State -> pred Trial.
+Variable challenge : Trial -> Challenge.
+
+Local Definition one_success s := \P_[trial s] (accepts s).
+
+Local Definition two_distinct s first :=
+  \P_[trial s] (fun second =>
+    [&& accepts s first, accepts s second & challenge first != challenge second]).
+
+Local Lemma expectation_bounds {T : choiceType} (d : {distr T / R}) f :
+  (forall x, 0 <= f x /\ f x <= 1) -> 0 <= \E_[d] f /\ \E_[d] f <= 1.
+Proof.
+move=> H; have Hexp := int_interval d f 1 H.
+split.
+- rewrite -[0](exp0 d); apply: le_exp; first exact: has_exp0.
+  + exact: Hexp.
+  + by move=> x; have [] := H x.
+- apply: exp_le_bd => // x.
+  by have [lo hi] := H x; rewrite ger0_norm.
+Qed.
+
+(** One trial may fail to produce a response. [cap] bounds the mass of
+    any particular challenge in the result subdistribution. *)
+Lemma distinct_challenge_bound cap :
+  0 <= cap ->
+  (forall s e, \P_[trial s] (fun t => challenge t == e) <= cap) ->
+  (\E_[checkpoint] one_success)^2 - cap * \E_[checkpoint] one_success
+  <= \E_[checkpoint] (fun s => \E_[trial s] (two_distinct s)).
+Proof.
+move=> cap0 challenge_mass.
+have one_bounds s : 0 <= one_success s /\ one_success s <= 1.
+  by split; [apply: ge0_pr | apply: le1_pr].
+have pair_bounds s t : 0 <= two_distinct s t /\ two_distinct s t <= 1.
+  by split; [apply: ge0_pr | apply: le1_pr].
+have both_bound s :
+    (one_success s)^2 <= \E_[trial s] (two_distinct s) + cap * one_success s.
+  pose indicator t := ((accepts s t)%:R : R).
+  have indicator_bounds t : 0 <= indicator t /\ indicator t <= 1.
+    by rewrite /indicator; case: (accepts s t); split; rewrite ?ler01.
+  have term_bound t :
+      one_success s * indicator t <= two_distinct s t + cap * indicator t.
+    rewrite /indicator /two_distinct.
+    case H: (accepts s t).
+    - rewrite !mulr1 /one_success.
+      rewrite (prID _ [pred u | challenge u == challenge t]).
+      have diag :
+          \P_[trial s] [predI accepts s & [pred u | challenge u == challenge t]] <= cap.
+        apply: le_trans (challenge_mass s (challenge t)).
+        by apply: subset_pr => u; rewrite !inE; move/andP=> [].
+      have <- :
+          \P_[trial s] [predI accepts s & predC [pred u | challenge u == challenge t]]
+          = \P_[trial s] (fun u => [&& true, accepts s u & challenge t != challenge u]).
+        by apply: eq_pr => u; rewrite !inE /= eq_sym.
+      lra.
+    - rewrite !mulr0 addr0; exact: ge0_pr.
+  have term_integrable : \E?_[trial s] (fun t => cap * indicator t).
+    apply: bounded_has_exp; exists cap => t.
+    by rewrite /indicator; case: (accepts s t); rewrite ?mulr0 ?mulr1 ?normr0 ?ger0_norm.
+  have termE : \E_[trial s] (fun t => one_success s * indicator t)
+      <= \E_[trial s] (fun t => two_distinct s t + cap * indicator t).
+    apply: le_exp; last exact: term_bound.
+    - apply: has_expZ. exact: (int_interval (trial s) indicator 1 indicator_bounds).
+    - apply: (int_interval _ _ (1 + cap)) => t.
+      have [p0 p1] := pair_bounds s t.
+      have [i0 i1] := indicator_bounds t.
+      split; [exact: addr_ge0 p0 (mulr_ge0 cap0 i0) |].
+      apply: lerD p1 _.
+      by rewrite -{2}[cap]mulr1; apply: ler_wpM2l.
+  rewrite (expect_add_pos (trial s) (two_distinct s) (fun t => cap * indicator t)
+    (fun t => proj1 (pair_bounds s t))
+    (fun t => mulr_ge0 cap0 (proj1 (indicator_bounds t)))
+    (int_interval (trial s) (two_distinct s) 1 (pair_bounds s)) term_integrable) in termE.
+  rewrite !expZ /indicator -pr_exp in termE.
+  change ((one_success s)^+2 <= \E_[trial s] (two_distinct s) + cap * one_success s).
+  by rewrite expr2; exact: termE.
+have pair_exp_bounds s : 0 <= \E_[trial s] (two_distinct s) /\ \E_[trial s] (two_distinct s) <= 1.
+  exact: expectation_bounds.
+have H : \E_[checkpoint] (fun s => (one_success s)^2) <=
+    \E_[checkpoint] (fun s => \E_[trial s] (two_distinct s) + cap * one_success s).
+  apply: le_exp; last exact: both_bound.
+  - apply: (int_interval _ _ 1) => s; have [lo hi] := one_bounds s.
+    split; first exact: sqr_ge0.
+    change ((one_success s)^+2 <= 1).
+    by rewrite expr2 -[leRHS](mulr1 1); apply: ler_pM.
+  - apply: (int_interval _ _ (1 + cap)) => s; have [lo hi] := pair_exp_bounds s.
+    have [p0 p1] := one_bounds s.
+    split; first exact: addr_ge0 lo (mulr_ge0 cap0 p0).
+    apply: lerD hi _.
+    by rewrite -{2}[cap]mulr1; apply: ler_wpM2l.
+have cap_integrable : \E?_[checkpoint] (fun s => cap * one_success s).
+  apply: has_expZ. exact: (int_interval checkpoint one_success 1 one_bounds).
+rewrite (expect_add_pos checkpoint _ _ (fun s => proj1 (pair_exp_bounds s))
+  (fun s => mulr_ge0 cap0 (proj1 (one_bounds s)))
+  (int_interval checkpoint _ 1 pair_exp_bounds) cap_integrable) expZ in H.
+have sq := square_checkpoint checkpoint one_success one_bounds.
+lra.
+Qed.
+
+End ChallengeFork.

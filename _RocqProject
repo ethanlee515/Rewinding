@@ -6,3 +6,4 @@ theories/HeapState.v
 experiments/PrivateHeapFork.v
 experiments/CheckpointBounds.v
 theories/CoinToss.v
+theories/InteractiveSchnorr.v
