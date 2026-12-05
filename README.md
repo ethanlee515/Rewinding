@@ -41,7 +41,8 @@ Then install the dependencies and build as above.
 
 ## Case studies
 
-TODO
+The [EasyCrypt assumption inventory](notes/easycrypt-assumptions.md) links
+the original declarations to the Rocq proofs and records remaining work.
 
 * [Coin-toss](theories/CoinToss.v)
 * [Interactive Schnorr](theories/InteractiveSchnorr.v)

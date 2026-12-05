@@ -3,6 +3,7 @@
 
 theories/HelloWorld.v
 theories/HeapState.v
+theories/Retry.v
 experiments/PrivateHeapFork.v
 experiments/CheckpointBounds.v
 theories/CoinToss.v
