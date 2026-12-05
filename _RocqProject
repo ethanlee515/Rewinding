@@ -2,9 +2,10 @@
 -Q experiments Rewinding.Experiments
 
 theories/HelloWorld.v
-theories/HeapState.v
-theories/Retry.v
-experiments/PrivateHeapFork.v
-experiments/CheckpointBounds.v
-theories/CoinToss.v
-theories/InteractiveSchnorr.v
+theories/Reflection/HeapState.v
+theories/Reflection.v
+theories/Reflection/PrivateHeapFork.v
+theories/Reflection/Retry.v
+theories/Reflection/CheckpointBounds.v
+theories/CaseStudies/CoinToss.v
+theories/CaseStudies/InteractiveSchnorr.v

@@ -4,7 +4,7 @@ From mathcomp Require Import ssreflect ssrbool eqtype choice algebra distr reals
 From SSProve Require Import NominalPrelude.
 From SSProve.Crypt Require Import Axioms Package Casts.
 From SSProve.Crypt.nominal Require Import Pr.
-From Rewinding Require Import HeapState.
+From Rewinding.Reflection Require Import HeapState.
 
 Import PackageNotation pkg_heap GRing.Theory Num.Theory.
 Local Open Scope package_scope.

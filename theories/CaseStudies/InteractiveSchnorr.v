@@ -6,7 +6,7 @@ From SSProve Require Import NominalPrelude.
 From SSProve.Crypt Require Import Schnorr Axioms SubDistr Casts
   UniformDistrLemmas UniformStateProb.
 From SSProve.Crypt.nominal Require Import Pr.
-From Rewinding.Experiments Require Import PrivateHeapFork CheckpointBounds.
+From Rewinding.Reflection Require Import PrivateHeapFork CheckpointBounds.
 
 Import PackageNotation pkg_heap GRing.Theory Num.Theory Order.Theory.
 Local Open Scope package_scope.

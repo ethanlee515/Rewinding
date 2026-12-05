@@ -19,8 +19,8 @@ commits. Opam downloads and installs them in the switch. Both pins are listed
 because opam only processes the `pin-depends` of this checkout. Run `make
 clean` before building with a different switch or after changing dependencies.
 
-The default build checks the [coin-toss reduction](theories/CoinToss.v) and
-the [interactive Schnorr case study](theories/InteractiveSchnorr.v).
+The default build checks the [coin-toss reduction](theories/CaseStudies/CoinToss.v) and
+the [interactive Schnorr case study](theories/CaseStudies/InteractiveSchnorr.v).
 The coin-toss reduction bounds the probability of an accepted target bit by
 `(1 + ε)/2` when every binder succeeds with probability at most `ε`. The
 research notes describe the supporting experiments and how to run them.
@@ -39,13 +39,25 @@ opam update --repositories
 
 Then install the dependencies and build as above.
 
+## Shared theories
+
+[`Reflection.v`](theories/Reflection.v) states and proves the rewindability
+contract `RewProp` for compiled package exports. The supporting theories
+cover [heap snapshots](theories/Reflection/HeapState.v), [forking from a
+checkpoint](theories/Reflection/PrivateHeapFork.v), [retrying after a
+miss](theories/Reflection/Retry.v), and [probability bounds for shared
+checkpoints](theories/Reflection/CheckpointBounds.v).
+Import the contract with `From Rewinding Require Import Reflection.`
+
 ## Case studies
 
 The [EasyCrypt assumption inventory](notes/easycrypt-assumptions.md) links
 the original declarations to the Rocq proofs and records remaining work.
+The games and security proofs live in `theories/CaseStudies/`, with one file
+per implemented protocol under the `Rewinding.CaseStudies` namespace.
 
-* [Coin-toss](theories/CoinToss.v)
-* [Interactive Schnorr](theories/InteractiveSchnorr.v)
+* [Coin-toss](theories/CaseStudies/CoinToss.v)
+* [Interactive Schnorr](theories/CaseStudies/InteractiveSchnorr.v)
 * Fiat-Shamir for quadratic residuosity
 * Blum's Hamiltonian-cycle
 

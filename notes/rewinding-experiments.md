@@ -1,8 +1,9 @@
 # SSProve rewinding experiments
 
-Recovered from the November 24, 2026 Astra session. The two Rocq experiments
-are [PrivateHeapFork.v](../experiments/PrivateHeapFork.v) and
-[CheckpointBounds.v](../experiments/CheckpointBounds.v).
+The November 24, 2026 experiments on [private heap forks](../theories/Reflection/PrivateHeapFork.v)
+and [checkpoint bounds](../theories/Reflection/CheckpointBounds.v) are now
+shared theories. The [trace-based prototype](../experiments/CoinToss.v) is
+in `experiments/`.
 
 ## Forking at a procedure boundary
 
@@ -40,7 +41,7 @@ the two runs.
   deterministic, side-effect-free verification, the corresponding target-bit
   bound for coin-toss is `(1 + q)/2`. The event counts a verified opening
   whose bit XOR the challenge equals the target. The
-  [coin-toss theorem](../theories/CoinToss.v) applies this bound to the
+  [coin-toss theorem](../theories/CaseStudies/CoinToss.v) applies this bound to the
   linked SSProve games for closed committer packages.
 - `square_checkpoint` proves `E[p]² ≤ E[p²]` for checkpoint subdistributions.
   If the two branches run the same test, their joint success is `E[p²]`.
@@ -71,10 +72,10 @@ private random tape needs to say how it does so. [Mending's trace compiler](http
 
 The discussion identified three milestones.
 
-1. **Coin-toss.** [The port](../theories/CoinToss.v) constructs a valid binding
+1. **Coin-toss.** [The port](../theories/CaseStudies/CoinToss.v) constructs a valid binding
    adversary from `commit` and two calls to `toss`, proves its success
    probability in the linked game, and applies `two_openings`.
-2. **Interactive Schnorr.** The [case study](../theories/InteractiveSchnorr.v)
+2. **Interactive Schnorr.** The [case study](../theories/CaseStudies/InteractiveSchnorr.v)
    proves perfect completeness for one or more rounds and statistical witness
    extraction from a single interaction with a closed prover. The extractor
    runs two responses from the same commitment and uses SSProve's special
@@ -91,12 +92,11 @@ The discussion identified three milestones.
 
 ## Reproduce the experiments
 
-Run the proofs from the repository root with the `rewinding` dependencies
-installed.
+Run the default build from the repository root to check the shared theories
+and case studies. Compile the trace prototype separately.
 
 ```sh
-opam exec --switch=rewinding -- rocq compile -Q experiments Rewinding.Experiments experiments/PrivateHeapFork.v
-opam exec --switch=rewinding -- rocq compile -Q experiments Rewinding.Experiments experiments/CheckpointBounds.v
+opam exec --switch=rewinding -- make
 opam exec --switch=rewinding -- rocq compile -Q experiments Rewinding.Experiments experiments/CoinToss.v
 ```
 

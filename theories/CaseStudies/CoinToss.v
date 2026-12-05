@@ -6,7 +6,7 @@ From extructures Require Import ord fmap.
 From SSProve Require Import NominalPrelude.
 From SSProve.Crypt.nominal Require Import Pr.
 From SSProve.Crypt Require Import Axioms SubDistr Casts.
-From Rewinding.Experiments Require Import PrivateHeapFork CheckpointBounds.
+From Rewinding.Reflection Require Import PrivateHeapFork CheckpointBounds.
 
 Import PackageNotation pkg_heap GRing.Theory Num.Theory Order.Theory.
 Local Open Scope package_scope.
