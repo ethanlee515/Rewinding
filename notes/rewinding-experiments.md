@@ -1,9 +1,7 @@
 # SSProve rewinding experiments
 
-The November 24, 2026 experiments on [private heap forks](../theories/Reflection/PrivateHeapFork.v)
-and [checkpoint bounds](../theories/Reflection/CheckpointBounds.v) are now
-shared theories. The [trace-based prototype](../experiments/CoinToss.v) is
-in `experiments/`.
+The case studies use a [heap-cell fork](../theories/Reflection/Fork.v) and
+shared [checkpoint bounds](../theories/Reflection/CheckpointBounds.v).
 
 ## Forking at a procedure boundary
 
@@ -15,17 +13,29 @@ exposes the joint subdistribution of a return value and final heap through
 This supplies the probability semantics that Firsov and Unruh obtain by
 reflection in EasyCrypt. [Reflection, Rewinding, and Coin-Toss in EasyCrypt, §§1.4 and 3–5](../background-literature/2021-1078.pdf)
 
-`privatize` transforms `raw_code` so its reads and writes use an explicit
-heap value. Sampling stays in SSProve code. `fork_after` runs initialization
-once and starts each branch from the saved private heap. `fork_after_sound`
-proves the resulting joint distribution and shows that the ambient heap is
-unchanged. `fork_after_valid` proves that the transformed code has an empty
-physical heap footprint and preserves its import interface.
+`fork_after` initializes one reserved SSProve cell and runs the component's
+initialization inside it. It saves the private heap there with `get_state`
+and restores it with `set_state` between branches. `fork_after_sound` gives
+the joint output law and puts the second branch's final heap in the cell.
+The same read and write laws supply `RewProp` for the compiled package
+exports. [Heap-cell fork](../theories/Reflection/Fork.v) · [RewProp](../theories/Reflection.v)
 
 The semantic result covers closed code, including code linked before the
 transformation. `Pr_code` gives unresolved calls zero mass. For live imports,
 the reduction needs a linking theorem that specifies which oracle state is
 shared across runs and which state is restored.
+
+## Explicit-heap alternative
+
+The earlier `privatize` transform interpreted local reads and writes by
+threading an explicit heap through `raw_code`, returning the heap alongside
+the result and keeping sampling in SSProve. The fork passed the same
+immutable heap value to both continuations. For closed code it gives the
+same distribution of returned values as the heap-cell fork. Its auxiliary
+state travels as a value and leaves the ambient heap untouched. The proof
+of `RewProp` uses the heap-cell read and write laws directly. This gives a
+second implementation to discuss in a paper on the role of memory in the
+rewindability contract. [Historical `PrivateHeapFork.v`](https://github.com/ethanlee515/Rewinding/blob/b43618772f735aaff9b72e0377c8de03285d93a1/theories/Reflection/PrivateHeapFork.v)
 
 ## Probability bounds from a shared checkpoint
 
@@ -54,11 +64,12 @@ the two runs.
 
 ## When the fork is inside a procedure
 
-[CoinToss.v](../experiments/CoinToss.v) explores a trace-based interface. The
-checkpoint is just before the committer receives the other party's bit. The
-starter proves the joint law of two continuations from a supplied trace and
-heap. A full reduction still needs to obtain both from the same execution and
-construct the binding adversary as an SSProve package.
+The original trace prototype used Mending to pause a single committer
+program just before it received the other party's bit. It proved the joint
+law of two continuations from a supplied trace and heap. A full reduction
+still needs to obtain both from the same execution and construct the
+binding adversary as an SSProve package. The same missing step matters for
+the planned Blum prover interface. [Historical trace prototype](https://github.com/ethanlee515/Rewinding/blob/b43618772f735aaff9b72e0377c8de03285d93a1/experiments/CoinToss.v)
 
 In a random-oracle signature proof, the first result identifies which hash
 query to revisit. The reduction needs the continuation just before that
@@ -90,14 +101,13 @@ The discussion identified three milestones.
    reference points for a theorem stated over SSProve's package interface.
    [Forking Lemma in EasyCrypt](https://eprint.iacr.org/2025/573) · [VCVio's replay proof](https://github.com/Verified-zkEVM/VCVio/blob/main/VCVio/CryptoFoundations/ReplayFork.lean) · [CatCrypt's adaptive forking proof](https://github.com/spitters/CatCrypt-core/blob/main/CatCryptCore/Crypto/OracleForkingLemma.lean)
 
-## Reproduce the experiments
+## Check the theories
 
 Run the default build from the repository root to check the shared theories
-and case studies. Compile the trace prototype separately.
+and case studies.
 
 ```sh
 opam exec --switch=rewinding -- make
-opam exec --switch=rewinding -- rocq compile -Q experiments Rewinding.Experiments experiments/CoinToss.v
 ```
 
 The recovered files compiled with Rocq 9.0.1, MathComp 2.6.0, Analysis 1.18.0,

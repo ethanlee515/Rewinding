@@ -76,14 +76,14 @@ Definition set_state_op (exports : Interface) : opsig :=
 Definition heap_exports (exports : Interface) : Interface :=
   unionm (mkfmap [:: get_state_op exports; set_state_op exports]) exports.
 
-Local Definition heap_locations (address : nat) : Locations :=
+Definition heap_locations (address : nat) : Locations :=
   mkfmap [:: heap_location address].
 
 Local Lemma heap_location_present address :
   fhas (heap_locations address) (heap_location address).
 Proof. exact: fhas_set. Qed.
 
-Local Lemma run_with_heap_valid address (A : choiceType) (c : raw_code A) L I :
+Lemma run_with_heap_valid address (A : choiceType) (c : raw_code A) L I :
   ValidCode L I c -> ValidCode (heap_locations address) I (run_with_heap address c).
 Proof.
 move=> H.

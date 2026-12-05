@@ -6,7 +6,7 @@ From SSProve Require Import NominalPrelude.
 From SSProve.Crypt Require Import Schnorr Axioms SubDistr Casts
   UniformDistrLemmas UniformStateProb.
 From SSProve.Crypt.nominal Require Import Pr.
-From Rewinding.Reflection Require Import PrivateHeapFork CheckpointBounds.
+From Rewinding.Reflection Require Import HeapState Fork CheckpointBounds.
 
 Import PackageNotation pkg_heap GRing.Theory Num.Theory Order.Theory.
 Local Open Scope package_scope.
@@ -78,8 +78,10 @@ Local Definition extract_from_pair h a (first second : response_type) :=
     Extractor h a (fst first) (fst second) (snd first) (snd second)
   else None.
 
+Local Definition fork_address := 0%N.
+
 Definition extract (P : prover) h : raw_code (chOption choiceWitness) :=
-  '(a, (first, second)) ← fork_after (commit P h) (fun _ => trial P)
+  '(a, (first, second)) ← fork_after fork_address (commit P h) (fun _ => trial P)
     (fun _ => trial P) empty_heap ;;
   ret (extract_from_pair h a first second).
 
@@ -111,13 +113,13 @@ refine (@valid_bind (locs P) [interface] _ _ _ _ _ _).
 - by move=> z; apply: valid_ret.
 Qed.
 
-Lemma extract_valid P h : ValidCode emptym [interface] (extract P h).
+Lemma extract_valid P h : ValidCode (heap_locations fork_address) [interface] (extract P h).
 Proof.
 have commit_valid : ValidCode (locs P) [interface] (commit P h) :=
   @valid_resolve _ _ _ _ _ _ (pack_valid P) has_commit.
 unfold extract.
-refine (@valid_bind emptym [interface] _ _ _ _ _ _).
-- exact (@fork_after_valid _ _ _ _ _ _ _ _ _ commit_valid
+refine (@valid_bind (heap_locations fork_address) [interface] _ _ _ _ _ _).
+- exact (@fork_after_valid _ _ _ _ _ _ _ _ _ _ commit_valid
     (fun _ => trial_valid P) (fun _ => trial_valid P)).
 - by case=> a [first second]; apply: valid_ret.
 Qed.

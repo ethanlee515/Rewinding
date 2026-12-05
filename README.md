@@ -14,16 +14,16 @@ make clean
 make
 ```
 
-[rewinding.opam](rewinding.opam) pins Mending and SSProve to exact GitHub
-commits. Opam downloads and installs them in the switch. Both pins are listed
-because opam only processes the `pin-depends` of this checkout. Run `make
-clean` before building with a different switch or after changing dependencies.
+[rewinding.opam](rewinding.opam) pins SSProve and Mending to exact GitHub
+commits. The planned Blum case study uses Mending’s trace compiler to
+locate the challenge call inside a general prover. Run `make clean` before
+building with a different switch or after changing dependencies.
 
 The default build checks the [coin-toss reduction](theories/CaseStudies/CoinToss.v) and
 the [interactive Schnorr case study](theories/CaseStudies/InteractiveSchnorr.v).
 The coin-toss reduction bounds the probability of an accepted target bit by
 `(1 + ε)/2` when every binder succeeds with probability at most `ε`. The
-research notes describe the supporting experiments and how to run them.
+research notes describe the alternative implementations and trace prototype.
 [Rewinding experiments](notes/rewinding-experiments.md)
 
 ### Fresh checkout and switch
@@ -44,7 +44,7 @@ Then install the dependencies and build as above.
 [`Reflection.v`](theories/Reflection.v) states and proves the rewindability
 contract `RewProp` for compiled package exports. The supporting theories
 cover [heap snapshots](theories/Reflection/HeapState.v), [forking from a
-checkpoint](theories/Reflection/PrivateHeapFork.v), [retrying after a
+checkpoint](theories/Reflection/Fork.v), [retrying after a
 miss](theories/Reflection/Retry.v), and [probability bounds for shared
 checkpoints](theories/Reflection/CheckpointBounds.v).
 Import the contract with `From Rewinding Require Import Reflection.`

@@ -6,7 +6,7 @@ From extructures Require Import ord fmap.
 From SSProve Require Import NominalPrelude.
 From SSProve.Crypt.nominal Require Import Pr.
 From SSProve.Crypt Require Import Axioms SubDistr Casts.
-From Rewinding.Reflection Require Import PrivateHeapFork CheckpointBounds.
+From Rewinding.Reflection Require Import HeapState Fork CheckpointBounds.
 
 Import PackageNotation pkg_heap GRing.Theory Num.Theory Order.Theory.
 Local Open Scope package_scope.
@@ -108,30 +108,31 @@ Local Definition toss (A : committer) challenge := resolve A toss_op challenge.
 
 (** A response of [bit] to this challenge produces [target]. *)
 Local Definition opening_challenge target bit := xorb bit target.
+Local Definition fork_address := 0%N.
 
 Local Definition bind_code (A : committer) target p : raw_code (tgt bind_op) :=
   '(c, (first_result, second_result)) ←
-    fork_after (commit A p)
+    fork_after fork_address (commit A p)
       (fun _ => toss A (opening_challenge target false))
       (fun _ => toss A (opening_challenge target true)) empty_heap ;;
   ret (c, (snd first_result, snd second_result)).
 
 Local Lemma bind_code_valid A target p :
-  ValidCode emptym [interface] (bind_code A target p).
+  ValidCode (heap_locations fork_address) [interface] (bind_code A target p).
 Proof.
 have commit_valid : ValidCode (locs A) [interface] (commit A p) :=
   @valid_resolve _ _ _ _ _ _ (pack_valid A) has_commit.
 have toss_valid challenge : ValidCode (locs A) [interface] (toss A challenge) :=
   @valid_resolve _ _ _ _ _ _ (pack_valid A) has_toss.
 unfold bind_code.
-refine (@valid_bind emptym [interface] _ _ _ _ _ _).
-- exact (@fork_after_valid _ _ _ _ _ _ _ _ _ commit_valid
+refine (@valid_bind (heap_locations fork_address) [interface] _ _ _ _ _ _).
+- exact (@fork_after_valid _ _ _ _ _ _ _ _ _ _ commit_valid
     (fun _ => toss_valid _) (fun _ => toss_valid _)).
 - by case=> c [first_result second_result]; apply: valid_ret.
 Qed.
 
 Definition binding_adversary (A : committer) target : binder :=
-  singleton_package emptym [interface] bind_op
+  singleton_package (heap_locations fork_address) [interface] bind_op
     (bind_code A target) (bind_code_valid A target).
 
 Local Lemma linked_game_probability I game (valid : ValidCode emptym I game)
@@ -227,8 +228,8 @@ all: by rewrite Pr_code_ret pr_dunit.
 Qed.
 
 Local Lemma independent_checks (X Y : choiceType) (dx : distr R X) (dy : distr R Y)
-    (a : pred X) (b : pred Y) h :
-  \P_[\dlet_(x <- dx) \dlet_(y <- dy) Pr_code (ret (a x && b y)) h]
+    (a : pred X) (b : pred Y) (h : X -> Y -> heap) :
+  \P_[\dlet_(x <- dx) \dlet_(y <- dy) Pr_code (ret (a x && b y)) (h x y)]
     (fun z => fst z) =
   \P_[dx] a * \P_[dy] b.
 Proof.
@@ -248,7 +249,8 @@ Local Definition binding_after_commit A target (s : checkpoint) :=
   \dlet_(first_result <- Pr_code (toss A (opening_challenge target false)) h)
   \dlet_(second_result <- Pr_code (toss A (opening_challenge target true)) h)
     Pr_code (ret (verify p false c (snd (fst first_result)) &&
-                  verify p true c (snd (fst second_result)))) empty_heap.
+                  verify p true c (snd (fst second_result))))
+      (set_heap empty_heap (heap_location fork_address) (snd second_result)).
 
 Local Lemma binding_successE A target :
   binding_success (binding_adversary A target) =

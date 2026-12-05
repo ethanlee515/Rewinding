@@ -1,10 +1,8 @@
 -Q theories Rewinding
--Q experiments Rewinding.Experiments
 
-theories/HelloWorld.v
 theories/Reflection/HeapState.v
 theories/Reflection.v
-theories/Reflection/PrivateHeapFork.v
+theories/Reflection/Fork.v
 theories/Reflection/Retry.v
 theories/Reflection/CheckpointBounds.v
 theories/CaseStudies/CoinToss.v
