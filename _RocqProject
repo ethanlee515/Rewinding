@@ -7,3 +7,4 @@ theories/Reflection/Retry.v
 theories/Reflection/CheckpointBounds.v
 theories/CaseStudies/CoinToss.v
 theories/CaseStudies/InteractiveSchnorr.v
+theories/CaseStudies/FiatShamir.v

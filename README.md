@@ -19,8 +19,9 @@ commits. The planned Blum case study uses Mending’s trace compiler to
 locate the challenge call inside a general prover. Run `make clean` before
 building with a different switch or after changing dependencies.
 
-The default build checks the [coin-toss reduction](theories/CaseStudies/CoinToss.v) and
-the [interactive Schnorr case study](theories/CaseStudies/InteractiveSchnorr.v).
+The default build checks [coin-toss](theories/CaseStudies/CoinToss.v),
+[interactive Schnorr](theories/CaseStudies/InteractiveSchnorr.v), and
+[Fiat–Shamir for quadratic residuosity](theories/CaseStudies/FiatShamir.v).
 The coin-toss reduction bounds the probability of an accepted target bit by
 `(1 + ε)/2` when every binder succeeds with probability at most `ε`. The
 research notes describe the alternative implementations and trace prototype.
@@ -58,7 +59,7 @@ per implemented protocol under the `Rewinding.CaseStudies` namespace.
 
 * [Coin-toss](theories/CaseStudies/CoinToss.v)
 * [Interactive Schnorr](theories/CaseStudies/InteractiveSchnorr.v)
-* Fiat-Shamir for quadratic residuosity
+* [Fiat–Shamir for quadratic residuosity](theories/CaseStudies/FiatShamir.v)
 * Blum's Hamiltonian-cycle
 
 ## Related works
