@@ -1,12 +1,12 @@
 From Stdlib Require Import Utf8.
 Set Warnings "-ambiguous-paths,-notation-overridden,-notation-incompatible-format".
-From mathcomp Require Import ssreflect ssrbool eqtype choice algebra distr reals realsum.
+From mathcomp Require Import ssreflect ssrbool eqtype choice order algebra distr reals realsum arithmetic_tactic.
 From SSProve Require Import NominalPrelude.
 From SSProve.Crypt Require Import Axioms Package Casts.
 From SSProve.Crypt.nominal Require Import Pr.
 From Rewinding.Reflection Require Import HeapState.
 
-Import PackageNotation pkg_heap GRing.Theory Num.Theory.
+Import PackageNotation pkg_heap GRing.Theory Num.Theory Order.Theory.
 Local Open Scope package_scope.
 Local Open Scope ring_scope.
 Set SsrOldRewriteGoalsOrder.
@@ -209,3 +209,37 @@ exact: restore_private_on_failure.
 Qed.
 
 End Retry.
+
+Section ApproximateRetry.
+
+Context {A : choiceType}.
+Local Notation result := (prod_choiceType (Value chBool) A).
+Local Notation outcome := (prod_choiceType result (Value heap_type)).
+Local Notation failed := (fun z : outcome => ~~ fst (fst z)).
+
+(** [conditional] is the observer's probability conditioned on the
+    attempt succeeding. The error from the attempt itself is paid once. *)
+Theorem retry_observation_approx (attempt : raw_code result) h
+    (observe : outcome -> distr R (Value chBool)) (conditional real error : R) :
+  (forall z : outcome, z \in dinsupp (Pr_code attempt h) -> failed z -> snd z = h) ->
+  0 <= conditional <= 1 ->
+  `|conditional - real| <= error ->
+  let miss := \P_[Pr_code attempt h] failed in
+  let accepted := fun z : outcome => if failed z then dunit false else observe z in
+  \P_[dlet accepted (Pr_code attempt h)] (fun b => b) = (1 - miss) * conditional ->
+  forall attempts fallback,
+    `|\P_[dlet observe (Pr_code (retry attempt attempts fallback) h)] (fun b => b) - real|
+    <= error + miss ^+ attempts.
+Proof.
+move=> restored in_range approximate miss accepted one_attempt attempts fallback.
+have H := @retry_observation_bound A attempt h observe conditional restored in_range
+  one_attempt attempts fallback.
+fold miss in H.
+pose simulated := \P_[dlet observe (Pr_code (retry attempt attempts fallback) h)] (fun b => b).
+change (`|simulated - real| <= error + miss ^+ attempts).
+have -> : simulated - real = (conditional - real) + (simulated - conditional) by lra.
+apply: le_trans (lerD approximate H).
+exact: ler_normD.
+Qed.
+
+End ApproximateRetry.

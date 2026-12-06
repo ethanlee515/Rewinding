@@ -66,10 +66,11 @@ the two runs.
 
 The original trace prototype used Mending to pause a single committer
 program just before it received the other party's bit. It proved the joint
-law of two continuations from a supplied trace and heap. A full reduction
-still needs to obtain both from the same execution and construct the
-binding adversary as an SSProve package. The same missing step matters for
-the planned Blum prover interface. [Historical trace prototype](https://github.com/ethanlee515/Rewinding/blob/b43618772f735aaff9b72e0377c8de03285d93a1/experiments/CoinToss.v)
+law of two continuations from a supplied trace and heap. The Blum port derives
+both from a single execution and applies the joint law to construct the
+binding attack. Its prover exports one entry point and requests a bit through
+the verifier’s challenge procedure. [Trace theorem](../theories/Reflection/TraceFork.v)
+· [Blum extraction](../theories/CaseStudies/Blum.v) · [Historical trace prototype](https://github.com/ethanlee515/Rewinding/blob/b43618772f735aaff9b72e0377c8de03285d93a1/experiments/CoinToss.v)
 
 In a random-oracle signature proof, the first result identifies which hash
 query to revisit. The reduction needs the continuation just before that

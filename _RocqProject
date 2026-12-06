@@ -5,6 +5,8 @@ theories/Reflection.v
 theories/Reflection/Fork.v
 theories/Reflection/Retry.v
 theories/Reflection/CheckpointBounds.v
+theories/Reflection/TraceFork.v
 theories/CaseStudies/CoinToss.v
 theories/CaseStudies/InteractiveSchnorr.v
 theories/CaseStudies/FiatShamir.v
+theories/CaseStudies/Blum.v

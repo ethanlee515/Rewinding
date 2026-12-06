@@ -23,6 +23,45 @@ rewrite -(psumD F0 G0 sf sg) psum_sum; last by move=> x; rewrite /= addr_ge0.
 by apply eq_sum => x /=; rewrite mulrDl.
 Qed.
 
+Lemma expectation_distance (T : choiceType) (mu : distr R T) (f g : T -> R) err :
+  0 <= err -> (forall x, 0 <= f x <= 1) -> (forall x, 0 <= g x <= 1) ->
+  (forall x, x \in dinsupp mu -> `|f x - g x| <= err) ->
+  `|\E_[mu] f - \E_[mu] g| <= err.
+Proof.
+move=> err0 f01 g01 close.
+have bounded (F : T -> R) : (forall x, 0 <= F x <= 1) -> \E?_[mu] F.
+  move=> HF; apply: bounded_has_exp; exists 1 => x.
+  by have /andP [lo hi] := HF x; rewrite ger0_norm.
+have upper (F G : T -> R) :
+    (forall x, 0 <= F x <= 1) -> (forall x, 0 <= G x <= 1) ->
+    (forall x, x \in dinsupp mu -> F x - G x <= err) ->
+    \E_[mu] F - \E_[mu] G <= err.
+  move=> HF HG near.
+  pose on_support x := if x \in dinsupp mu then F x else G x.
+  have same : \E_[mu] F = \E_[mu] on_support.
+    by apply: eq_exp => x Hx; rewrite /on_support Hx.
+  have added : \E?_[mu] (fun x => G x + err).
+    apply: bounded_has_exp; exists (1 + err) => x.
+    have /andP [lo hi] := HG x.
+    by rewrite ger0_norm ?lerD2r // addr_ge0.
+  rewrite same lerBlDr addrC.
+  apply: (@le_trans _ _ (\E_[mu] (fun x => G x + err))).
+  - apply: le_exp => //.
+    + by apply: bounded => x; rewrite /on_support; case: ifP.
+    + move=> x; rewrite /on_support; case: ifP => Hx.
+      * by rewrite addrC -lerBlDr; exact: near.
+      * by rewrite lerDl.
+  - have G0 x : 0 <= G x by case/andP: (HG x).
+    rewrite (expect_add_pos mu G (fun _ => err) G0 (fun _ => err0)
+      (bounded G HG) (has_expC mu err)) exp_cst.
+    apply: lerD; first exact: le_refl.
+    by rewrite -{2}(mul1r err); apply: ler_wpM2r => //; apply: le1_pr.
+apply/ler_normlP; split.
+- rewrite opprB; apply: upper => // x Hx.
+  by have /ler_normlP [H _] := close x Hx; rewrite opprB in H.
+- by apply: upper => // x Hx; have /ler_normlP [_ H] := close x Hx.
+Qed.
+
 Context {T : choiceType} (D : {distr T / R}).
 
 Local Lemma int_interval f (M : R) :
